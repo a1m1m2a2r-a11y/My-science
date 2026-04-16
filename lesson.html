@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>الدرس التفاعلي | المختبر التفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    /* ── LESSON LAYOUT ── */
+    .lesson-wrap { max-width:960px; margin:0 auto; padding:28px 20px 60px; }
+
+    /* Breadcrumb */
+    .breadcrumb { display:flex; align-items:center; gap:8px; font-size:.85rem; color:var(--muted); margin-bottom:20px; flex-wrap:wrap; }
+    .breadcrumb a { color:var(--primary); font-weight:600; text-decoration:none; }
+    .breadcrumb a:hover { text-decoration:underline; }
+    .breadcrumb span { opacity:.5; }
+
+    /* Lesson header card */
+    .lesson-head {
+      background:linear-gradient(135deg,#0D47A1,#1565C0,#1E88E5);
+      color:#fff; border-radius:var(--r-lg); padding:32px 28px; margin-bottom:28px;
+      position:relative; overflow:hidden;
+    }
+    .lesson-head::before { content:''; position:absolute; inset:0; background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='20' cy='20' r='2'/%3E%3C/g%3E%3C/svg%3E"); }
+    .lesson-head-inner { position:relative; z-index:1; }
+    .lesson-emoji-big { font-size:4rem; margin-bottom:12px; display:block; animation:float 3s ease-in-out infinite; }
+    .lesson-title { font-size:clamp(1.5rem,3vw,2.2rem); font-weight:900; margin-bottom:6px; }
+    .lesson-meta { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+    .lesson-meta-pill { background:rgba(255,255,255,.15); border-radius:50px; padding:5px 16px; font-size:.82rem; font-weight:700; }
+
+    /* Objectives */
+    .objectives-card { background:#E3F2FD; border-radius:var(--r-md); padding:20px 24px; margin-bottom:24px; border-right:5px solid var(--primary); }
+    .objectives-title { font-weight:900; font-size:1rem; color:var(--primary); margin-bottom:11px; }
+    .objective-item { display:flex; align-items:flex-start; gap:9px; margin-bottom:7px; font-size:.92rem; color:var(--text); font-weight:600; }
+    .objective-icon { color:var(--success); font-size:1rem; flex-shrink:0; }
+
+    /* Teacher note */
+    .teacher-note {
+      background:linear-gradient(135deg,#FFF8E1,#FFF3E0);
+      border:2px solid #FFB300; border-radius:var(--r-md); padding:20px 24px;
+      margin-bottom:24px; position:relative;
+    }
+    .teacher-avatar { font-size:2rem; margin-left:12px; float:right; }
+    .teacher-label { font-weight:900; color:#E65100; font-size:.9rem; margin-bottom:8px; }
+    .teacher-text { font-size:.95rem; color:#4E342E; line-height:1.7; font-style:italic; white-space:pre-line; }
+
+    /* Content blocks */
+    .content-block { background:#fff; border-radius:var(--r-md); padding:24px; margin-bottom:20px; border:2px solid var(--border); box-shadow:var(--shadow-sm); }
+    .content-block-title { font-size:1.05rem; font-weight:900; color:var(--text); margin-bottom:16px; border-bottom:2px solid var(--border); padding-bottom:10px; }
+
+    /* Definition highlight */
+    .def-box { background:linear-gradient(135deg,#E3F2FD,#F3E5F5); border-radius:var(--r-sm); padding:18px 20px; border-right:5px solid var(--primary); margin:12px 0; }
+    .def-highlight { background:linear-gradient(135deg,#1E88E5,#7B1FA2); color:#fff; border-radius:var(--r-sm); padding:14px 18px; text-align:center; font-weight:900; font-size:1rem; margin-top:10px; }
+
+    /* Info cards grid */
+    .ic-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; }
+    .ic { background:#FAFBFF; border-radius:var(--r-sm); padding:16px; border:2px solid var(--border); text-align:center; transition:all var(--transition); }
+    .ic:hover { border-color:var(--primary); transform:translateY(-3px); }
+    .ic-icon { font-size:2rem; margin-bottom:6px; }
+    .ic-name { font-weight:800; font-size:.9rem; color:var(--text); margin-bottom:4px; }
+    .ic-text { font-size:.8rem; color:var(--muted); line-height:1.5; }
+
+    /* Two-type compare */
+    .two-cols { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    @media(max-width:600px){ .two-cols { grid-template-columns:1fr; } }
+    .type-col { border-radius:var(--r-md); padding:20px; }
+    .type-col-title { font-size:1rem; font-weight:900; margin-bottom:10px; }
+    .type-example { display:flex; align-items:center; gap:8px; padding:6px 10px; border-radius:8px; background:rgba(255,255,255,.4); margin-bottom:5px; font-size:.88rem; font-weight:600; }
+
+    /* Process steps */
+    .steps-list { list-style:none; }
+    .step-item { display:flex; align-items:flex-start; gap:14px; padding:12px 0; border-bottom:1px solid var(--border); }
+    .step-item:last-child { border-bottom:none; }
+    .step-num { width:36px; height:36px; border-radius:50%; background:var(--primary); color:#fff; font-weight:900; font-size:.95rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .step-text { font-size:.92rem; color:var(--text); font-weight:600; padding-top:6px; }
+
+    /* SVG diagram container */
+    .svg-wrap { background:#FAFBFF; border-radius:var(--r-md); padding:20px; text-align:center; border:2px solid var(--border); margin-bottom:12px; }
+    .svg-parts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-top:14px; }
+    .svg-part { border-radius:var(--r-sm); padding:11px 14px; border:2px solid; font-size:.85rem; font-weight:700; cursor:pointer; transition:all var(--transition); }
+    .svg-part:hover { transform:scale(1.03); box-shadow:var(--shadow-sm); }
+    .svg-part-name { font-weight:900; margin-bottom:3px; }
+    .svg-part-type { font-size:.75rem; opacity:.8; }
+    .svg-part-desc { font-size:.8rem; opacity:.85; margin-top:4px; }
+
+    /* Fun fact */
+    .fun-fact { background:linear-gradient(135deg,#FFF3E0,#FFF8E1); border:2px solid #FFB300; border-radius:var(--r-md); padding:16px 20px; margin-bottom:20px; }
+    .fun-fact-label { font-weight:900; color:#E65100; font-size:.9rem; margin-bottom:6px; }
+    .fun-fact-text { font-size:.95rem; color:#4E342E; line-height:1.65; }
+
+    /* Summary */
+    .summary-box { background:linear-gradient(135deg,#E8F5E9,#F1F8E9); border:2px solid var(--secondary); border-radius:var(--r-md); padding:20px 24px; }
+    .summary-title { font-weight:900; color:var(--secondary-dark); margin-bottom:10px; font-size:.95rem; }
+    .summary-item { display:flex; align-items:flex-start; gap:8px; margin-bottom:6px; font-size:.9rem; color:var(--text); font-weight:600; }
+
+    /* Navigation between lessons */
+    .lesson-nav { display:flex; gap:14px; margin-top:30px; flex-wrap:wrap; }
+    .lesson-nav-btn { flex:1; padding:16px; border-radius:var(--r-sm); font-family:var(--font); font-size:.95rem; font-weight:700; cursor:pointer; border:2px solid var(--border); background:#fff; color:var(--text); transition:all var(--transition); text-align:center; }
+    .lesson-nav-btn:hover { border-color:var(--primary); color:var(--primary); transform:translateY(-2px); }
+    .lesson-nav-btn.primary { background:var(--primary); color:#fff; border-color:var(--primary); }
+
+    /* Fixed jump-to-quiz */
+    .float-quiz-btn {
+      position:fixed; bottom:24px; left:24px; z-index:500;
+      background:linear-gradient(135deg,var(--gold),var(--gold-dark));
+      color:#1A1A1A; border:none; border-radius:50px; padding:14px 24px;
+      font-family:var(--font); font-size:1rem; font-weight:900;
+      cursor:pointer; box-shadow:0 8px 30px rgba(255,179,0,.45);
+      animation:pulse-btn 2.5s ease-in-out infinite;
+      display:flex; align-items:center; gap:8px;
+    }
+    .float-quiz-btn:hover { transform:scale(1.05); }
+
+    /* Quiz section */
+    #quizSection { margin-top:32px; }
+    .quiz-start-card { background:linear-gradient(135deg,#1B5E20,#43A047); color:#fff; border-radius:var(--r-lg); padding:32px; text-align:center; }
+    .quiz-start-icon { font-size:3.5rem; margin-bottom:12px; }
+    .quiz-start-title { font-size:1.5rem; font-weight:900; margin-bottom:8px; }
+    .quiz-start-desc { font-size:.95rem; opacity:.9; margin-bottom:20px; }
+    .quiz-start-btn { padding:16px 40px; border:none; border-radius:var(--r-sm); background:linear-gradient(135deg,#FFB300,#FF8F00); color:#1A1A1A; font-family:var(--font); font-size:1.1rem; font-weight:900; cursor:pointer; transition:all var(--transition); }
+    .quiz-start-btn:hover { transform:translateY(-3px) scale(1.02); }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">🔬</div>
+      <div>
+        <div class="brand-title">المختبر التفاعلي</div>
+        <div class="brand-sub">مع المستر عمار أبو العطا</div>
+      </div>
+    </div>
+    <div class="header-student">
+      <div class="student-welcome">👋 أهلاً, <span class="student-name" id="headerName">الطالب</span></div>
+      <div class="student-date" id="headerDate">📅 ---</div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill gold">⭐ <span id="headerPoints">0</span> نقطة</div>
+      <div class="stat-pill green">🏆 <span id="headerBadges">0</span> شارة</div>
+    </div>
+  </div>
+  <div class="header-bar-strip"><div class="header-bar-fill" id="overallProgress" style="width:0%"></div></div>
+</header>
+
+<!-- MAIN -->
+<main class="lesson-wrap">
+  <!-- breadcrumb -->
+  <nav class="breadcrumb">
+    <a href="index.html">🏠 الرئيسية</a>
+    <span>›</span>
+    <span id="bcUnit">الوحدة</span>
+    <span>›</span>
+    <span id="bcConcept">المفهوم</span>
+    <span>›</span>
+    <span id="bcLesson" style="color:var(--text);font-weight:700">الدرس</span>
+  </nav>
+
+  <!-- Lesson header -->
+  <div class="lesson-head">
+    <div class="lesson-head-inner">
+      <span class="lesson-emoji-big" id="lessonEmoji">📚</span>
+      <div class="lesson-title" id="lessonTitle">جاري التحميل...</div>
+      <div class="lesson-meta" id="lessonMeta"></div>
+    </div>
+  </div>
+
+  <!-- Objectives -->
+  <div class="objectives-card" id="objectivesCard">
+    <div class="objectives-title">🎯 أهداف الدرس</div>
+    <div id="objectivesBody"></div>
+  </div>
+
+  <!-- Teacher intro -->
+  <div class="teacher-note" id="teacherNote">
+    <div class="teacher-avatar">👨‍🏫</div>
+    <div class="teacher-label">💬 المستر عمار بيقول:</div>
+    <div class="teacher-text" id="teacherText">جاري التحميل...</div>
+  </div>
+
+  <!-- Dynamic content -->
+  <div id="contentArea"></div>
+
+  <!-- Fun fact -->
+  <div class="fun-fact" id="funFactBox">
+    <div class="fun-fact-label">😂 نكتة المستر عمار!</div>
+    <div class="fun-fact-text" id="funFactText"></div>
+  </div>
+
+  <!-- Summary -->
+  <div class="summary-box" id="summaryBox">
+    <div class="summary-title">📝 ملخص الدرس:</div>
+    <div id="summaryBody"></div>
+  </div>
+
+  <!-- Quiz section -->
+  <div id="quizSection"></div>
+
+  <!-- Completion card (hidden until quiz done) -->
+  <div class="completion-card" id="completionCard"></div>
+
+  <!-- Lesson navigation -->
+  <div class="lesson-nav" id="lessonNav"></div>
+</main>
+
+<!-- Float button -->
+<button class="float-quiz-btn" id="floatQuiz" onclick="jumpToQuiz()" style="display:none">
+  ❓ ابدأ الاختبار!
+</button>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">🔬 المختبر التفاعلي مع المستر عمار أبو العطا</div>
+    <div class="footer-info">علوم رابعة ابتدائي - الترم الأول - المنهج المصري الجديد 2025</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/questions.js"></script>
+<script>
+// ── GET LESSON ID FROM URL ──
+const params = new URLSearchParams(location.search);
+const lessonId = params.get('id');
+
+let LESSON = null, CONCEPT = null, UNIT = null;
+
+// ── FIND LESSON ──
+CURRICULUM.units.forEach(u => {
+  u.concepts.forEach(c => {
+    c.lessons.forEach(l => {
+      if (l.id === lessonId) { LESSON = l; CONCEPT = c; UNIT = u; }
+    });
+  });
+});
+
+// ── FIND PREV/NEXT ──
+function getAllLessons() {
+  const all = [];
+  CURRICULUM.units.forEach(u => u.concepts.forEach(c => c.lessons.forEach(l => all.push({l,c,u}))));
+  return all;
+}
+const allLessons = getAllLessons();
+const curIdx = allLessons.findIndex(x => x.l.id === lessonId);
+
+// ── REDIRECT if no lesson ──
+if (!LESSON) {
+  document.getElementById('lessonTitle').textContent = '⚠️ الدرس غير موجود';
+} else {
+  buildLesson();
+}
+
+function buildLesson() {
+  document.title = `${LESSON.name} | المختبر التفاعلي`;
+
+  // Breadcrumb
+  document.getElementById('bcUnit').textContent    = UNIT.name.replace('الوحدة الأولى: ','الوحدة 1: ').replace('الوحدة الثانية: ','الوحدة 2: ');
+  document.getElementById('bcConcept').textContent = CONCEPT.name;
+  document.getElementById('bcLesson').textContent  = LESSON.name;
+
+  // Header
+  document.getElementById('lessonEmoji').textContent = LESSON.emoji;
+  document.getElementById('lessonTitle').textContent = LESSON.name;
+  document.getElementById('lessonMeta').innerHTML = `
+    <div class="lesson-meta-pill">📚 ${CONCEPT.name}</div>
+    <div class="lesson-meta-pill">🎯 ${LESSON.objectives.length} أهداف</div>
+    <div class="lesson-meta-pill">❓ ${LESSON.quiz_ids.length} أسئلة</div>
+  `;
+
+  // Objectives
+  document.getElementById('objectivesBody').innerHTML = LESSON.objectives
+    .map(o => `<div class="objective-item"><span class="objective-icon">✅</span><span>${o}</span></div>`)
+    .join('');
+
+  // Teacher
+  document.getElementById('teacherText').textContent = LESSON.teacher_intro;
+
+  // Content
+  document.getElementById('contentArea').innerHTML = buildContent(LESSON.content);
+
+  // Fun fact
+  document.getElementById('funFactText').textContent = LESSON.fun_fact;
+
+  // Summary
+  document.getElementById('summaryBody').innerHTML = LESSON.summary
+    .map(s => `<div class="summary-item"><span>⭐</span><span>${s}</span></div>`).join('');
+
+  // Quiz section
+  buildQuizSection();
+
+  // Navigation
+  buildNav();
+
+  // Float button
+  setTimeout(() => { document.getElementById('floatQuiz').style.display = 'flex'; }, 2000);
+
+  // Track visit
+  if (LAB.getProgress(LESSON.id) === 0) {
+    LAB.setProgress(LESSON.id, 10);
+    LAB.addPoints(5);
+    updateHeader();
+    showToast(`🔬 بدأت درس "${LESSON.name}" +5 نقاط!`, 'info');
+  }
+  updateHeader();
+}
+
+// ── CONTENT BUILDER ──
+function buildContent(contentArr) {
+  return contentArr.map(block => {
+    switch(block.type) {
+      case 'definition': return buildDefinition(block);
+      case 'importance': return buildImportance(block);
+      case 'examples':   return buildExamples(block);
+      case 'two_types':  return buildTwoTypes(block);
+      case 'comparison_table': return buildTable(block);
+      case 'animal_card':  return buildAnimalCard(block);
+      case 'plant_card':   return buildPlantCard(block);
+      case 'camouflage_types': return buildCamouflageTypes(block);
+      case 'svg_diagram':  return buildSVGDiagram(block);
+      case 'process':      return buildProcess(block);
+      case 'sense_card':   return buildSenseCard(block);
+      case 'skin_diagram': return buildSkinDiagram(block);
+      case 'light_properties': return buildLightProps(block);
+      case 'shadow_explain': return buildShadowExplain(block);
+      case 'law':          return buildLaw(block);
+      case 'mirror_types':
+      case 'lens_types':   return buildTypeCards(block);
+      case 'refraction_explain': return buildRefractionExplain(block);
+      case 'motion_types': return buildMotionTypes(block);
+      case 'formula':      return buildFormula(block);
+      case 'force_types':  return buildForceTypes(block);
+      case 'friction':     return buildFriction(block);
+      case 'energy_types': return buildEnergyTypes(block);
+      case 'energy_chain': return buildEnergyChain(block);
+      case 'collision_types': return buildCollisionTypes(block);
+      case 'applications': return buildApplications(block);
+      case 'chameleon_demo': return buildChameleonDemo(block);
+      default: return `<div class="content-block"><div class="content-block-title">${block.title||''}</div><p>${JSON.stringify(block)}</p></div>`;
+    }
+  }).join('');
+}
+
+function buildDefinition(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="def-box" style="font-size:.95rem;line-height:1.7;color:var(--text)">${b.body}</div>
+    ${b.highlight ? `<div class="def-highlight">💡 ${b.highlight}</div>` : ''}
+  </div>`;
+}
+
+function buildImportance(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="ic-grid">${b.points.map(p=>`<div class="ic"><div class="ic-icon">${p.emoji}</div><div class="ic-text">${p.text}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildExamples(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="ic-grid">${b.items.map(i=>`<div class="ic"><div class="ic-icon">${i.emoji}</div><div class="ic-name">${i.name}</div><div class="ic-text">البيئة: ${i.env}</div><div class="ic-text" style="color:var(--primary);font-weight:700">التكيف: ${i.adapt}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildTwoTypes(b) {
+  const colors = [['#E3F2FD','#0D47A1'], ['#E8F5E9','#1B5E20'], ['#FFF8E1','#E65100'], ['#F3E5F5','#4A148C']];
+  return `<div class="content-block">
+    <div class="content-block-title">📊 ${b.types[0].name} و${b.types[1].name}</div>
+    <div class="two-cols">
+      ${b.types.map((t,i)=>`<div class="type-col" style="background:${colors[i][0]};border:2px solid ${colors[i][1]}">
+        <div class="type-col-title" style="color:${colors[i][1]}">${t.emoji} ${t.name}</div>
+        <p style="font-size:.88rem;color:#333;margin-bottom:10px">${t.def}</p>
+        ${t.examples.map(e=>`<div class="type-example">${e}</div>`).join('')}
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildTable(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:.9rem">
+        <thead><tr style="background:var(--primary);color:#fff">
+          <th style="padding:10px 14px;text-align:right">البند</th>
+          <th style="padding:10px 14px;text-align:center">التكيف التركيبي</th>
+          <th style="padding:10px 14px;text-align:center">التكيف السلوكي</th>
+        </tr></thead>
+        <tbody>${b.rows.map((r,i)=>`<tr style="background:${i%2?'#f9f9f9':'#fff'}">
+          <td style="padding:10px 14px;font-weight:700;border-bottom:1px solid var(--border)">${r.item}</td>
+          <td style="padding:10px 14px;text-align:center;border-bottom:1px solid var(--border);color:var(--primary)">${r.structural}</td>
+          <td style="padding:10px 14px;text-align:center;border-bottom:1px solid var(--border);color:var(--secondary)">${r.behavioral}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function buildAnimalCard(b) {
+  const typeColors = { 'تركيبي':'#1E88E5', 'سلوكي':'#43A047' };
+  return `<div class="content-block" style="border-right:5px solid #FF8F00">
+    <div class="content-block-title">🐾 ${b.animal} - بيئة: ${b.env}</div>
+    <div style="background:linear-gradient(135deg,#FFF3E0,#FFF8E1);border-radius:12px;padding:16px;margin-bottom:16px;font-size:.9rem;font-style:italic;color:#4E342E">
+      💬 ${b.desc}
+    </div>
+    ${b.svg_id ? `<div class="svg-wrap">${getSVG(b.svg_id.replace('_svg',''))}</div>` : ''}
+    <div class="ic-grid style="margin-top:14px">
+      ${b.adaptations.map(a=>`<div class="ic" style="border-color:${typeColors[a.type]||'var(--border)'}">
+        <div class="ic-icon">${a.part.split(' ')[1]||'🔬'}</div>
+        <div class="ic-name">${a.part}</div>
+        <div style="background:${typeColors[a.type]||'#e0e0e0'};color:#fff;border-radius:50px;padding:2px 10px;font-size:.72rem;font-weight:700;display:inline-block;margin:4px 0">${a.type}</div>
+        <div class="ic-text">${a.desc}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildPlantCard(b) {
+  return buildAnimalCard({...b, adaptations: b.adaptations, svg_id: b.svg_id });
+}
+
+function buildCamouflageTypes(b) {
+  const cColors = ['#E3F2FD','#E8F5E9','#FFF3E0','#F3E5F5','#FFF8E1'];
+  const bColors = ['#1E88E5','#43A047','#FF8F00','#7B1FA2','#F9A825'];
+  return `<div class="content-block">
+    <div class="content-block-title">🎨 أنواع التمويه</div>
+    <div class="ic-grid">
+      ${b.types.map((t,i)=>`<div class="ic" style="background:${cColors[i]};border-color:${bColors[i]}">
+        <div class="ic-icon">${t.emoji}</div>
+        <div class="ic-name" style="color:${bColors[i]}">${t.name}</div>
+        <div class="ic-text">${t.desc}</div>
+        <div style="margin-top:8px">${t.examples.map(e=>`<span style="display:inline-block;background:rgba(0,0,0,.08);border-radius:50px;padding:2px 8px;font-size:.75rem;margin:2px">${e}</span>`).join('')}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildSVGDiagram(b) {
+  const svgKey = b.svg_id.replace('_svg','');
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="svg-wrap">${getSVG(svgKey)}</div>
+    <div class="svg-parts-grid">
+      ${b.parts.map((p,i)=>{
+        const clrs = ['#E3F2FD #1E88E5','#E8F5E9 #43A047','#FFF3E0 #FF8F00','#F3E5F5 #7B1FA2','#FCE4EC #C62828','#FFF9C4 #F9A825'];
+        const [bg,bo] = (clrs[i]||'#f5f5f5 #9e9e9e').split(' ');
+        return `<div class="svg-part" style="background:${bg};border-color:${bo};color:${bo}">
+          <div class="svg-part-name">${p.name}</div>
+          <div class="svg-part-desc" style="color:#333">${p.desc}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function buildProcess(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <ul class="steps-list">
+      ${b.steps.map(s=>`<li class="step-item">
+        <div class="step-num">${s.num}</div>
+        <div class="step-text">${s.text}</div>
+      </li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+function buildSenseCard(b) {
+  return `<div class="content-block" style="border-right:5px solid var(--purple)">
+    <div class="content-block-title">${b.sense}</div>
+    <div style="margin-bottom:14px">
+      <div style="font-weight:700;color:var(--primary);font-size:.9rem;margin-bottom:6px">العضو المسؤول: <strong>${b.organ}</strong></div>
+      <div style="background:#F3E5F5;border-radius:10px;padding:14px;font-size:.9rem;color:#4A148C;line-height:1.7">${b.how}</div>
+    </div>
+    <div class="ic-grid">${b.facts.map(f=>`<div class="ic"><div class="ic-icon">💡</div><div class="ic-text">${f}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildSkinDiagram(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">${b.desc}</p>
+    <div class="ic-grid">${b.receptors.map(r=>`<div class="ic"><div class="ic-icon">${r.emoji}</div><div class="ic-name">${r.name}</div><div class="ic-text">${r.desc}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildLightProps(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">خصائص الضوء</div>
+    <div class="ic-grid">${b.props.map(p=>`<div class="ic"><div class="ic-icon">${p.emoji}</div><div class="ic-name">${p.name}</div><div class="ic-text">${p.desc}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildShadowExplain(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <ul class="steps-list">
+      ${b.steps.map((s,i)=>`<li class="step-item"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></li>`).join('')}
+    </ul>
+  </div>`;
+}
+
+function buildLaw(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="def-highlight" style="font-size:1.1rem;margin-bottom:12px">⚖️ ${b.law}</div>
+    <p style="font-size:.92rem;color:var(--text);line-height:1.65">${b.explanation}</p>
+    ${b.examples ? `<div class="ic-grid" style="margin-top:14px">${b.examples.map(e=>`<div class="ic"><div class="ic-text">${e.action}</div><div style="font-size:1.2rem;text-align:center;margin:4px 0">⬇️</div><div style="font-weight:700;color:var(--success)">${e.reaction}</div></div>`).join('')}</div>` : ''}
+  </div>`;
+}
+
+function buildTypeCards(b) {
+  const colors = ['#E3F2FD #1E88E5','#FFF3E0 #FF8F00','#E8F5E9 #43A047'];
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="ic-grid">${(b.types||b.lens_types||[]).map((t,i)=>{
+      const [bg,bo] = (colors[i]||'#f5f5f5 #9e9e9e').split(' ');
+      return `<div class="ic" style="background:${bg};border-color:${bo}">
+        <div class="ic-icon">${t.emoji}</div>
+        <div class="ic-name" style="color:${bo}">${t.name}</div>
+        <div class="ic-text">${t.desc}</div>
+        ${t.use ? `<div style="margin-top:6px;font-size:.78rem;background:${bo};color:#fff;border-radius:6px;padding:3px 8px;font-weight:700">استخدام: ${t.use}</div>` : ''}
+      </div>`;
+    }).join('')}</div>
+  </div>`;
+}
+
+function buildRefractionExplain(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <div class="def-box"><strong>التعريف:</strong> ${b.def}</div>
+    <div style="margin-top:14px;display:grid;gap:8px">
+      ${b.examples.map(e=>`<div style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:#FAFBFF;border-radius:8px;border:1px solid var(--border)"><span style="color:var(--primary);font-size:1.1rem">💡</span><span style="font-size:.9rem">${e}</span></div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildMotionTypes(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">أنواع الحركة</div>
+    <div class="ic-grid">${b.types.map(t=>`<div class="ic"><div class="ic-icon">${t.emoji}</div><div class="ic-name">${t.name}</div><div class="ic-text">${t.desc}</div><div style="margin-top:4px;color:var(--primary);font-size:.8rem;font-weight:700">مثال: ${t.ex}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildFormula(b) {
+  const svgMap = { 'السرعة = المسافة ÷ الزمن': 'speed_formula' };
+  return `<div class="content-block" style="border-right:5px solid var(--primary)">
+    <div class="content-block-title">${b.title}</div>
+    ${getSVG('speed_formula')}
+    <div style="margin-top:16px">
+      <div style="font-weight:700;color:var(--primary);margin-bottom:10px">📐 أمثلة:</div>
+      ${b.examples.map(e=>`<div style="background:#E3F2FD;border-radius:10px;padding:12px 16px;margin-bottom:8px">
+        <div style="font-weight:700;font-size:.9rem;color:var(--text)">${e.q}</div>
+        <div style="color:var(--success);font-weight:900;margin-top:4px">✅ ${e.a}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildForceTypes(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">أنواع القوى</div>
+    <div class="ic-grid">${b.forces.map(f=>`<div class="ic"><div class="ic-icon">${f.emoji}</div><div class="ic-name">${f.name}</div><div class="ic-text">${f.desc}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildFriction(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">🛑 ${b.title}</div>
+    <div class="def-box">${b.def}</div>
+    <div class="two-cols" style="margin-top:14px">
+      <div class="type-col" style="background:#E8F5E9;border:2px solid #43A047">
+        <div class="type-col-title" style="color:#1B5E20">✅ فوائد الاحتكاك</div>
+        ${b.benefits.map(x=>`<div class="type-example">✅ ${x}</div>`).join('')}
+      </div>
+      <div class="type-col" style="background:#FFEBEE;border:2px solid #E53935">
+        <div class="type-col-title" style="color:#B71C1C">❌ أضرار الاحتكاك</div>
+        ${b.harms.map(x=>`<div class="type-example">❌ ${x}</div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function buildEnergyTypes(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">⚡ أنواع الطاقة</div>
+    <div class="ic-grid">${b.types.map(t=>`<div class="ic"><div class="ic-icon">${t.emoji}</div><div class="ic-name">${t.name}</div><div class="ic-text">${t.desc}</div><div style="margin-top:4px;color:var(--primary);font-size:.8rem;font-weight:700">مثال: ${t.ex}</div></div>`).join('')}</div>
+  </div>`;
+}
+
+function buildEnergyChain(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">🔄 سلاسل تحول الطاقة</div>
+    <div style="display:grid;gap:10px">
+      ${b.chains.map(ch=>`<div style="background:#FAFBFF;border-radius:10px;padding:14px 16px;border:2px solid var(--border)">
+        <div style="font-weight:800;margin-bottom:6px;font-size:.9rem">⚙️ ${ch.name}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          ${ch.chain.map(s=>s==='→'?`<span style="font-size:1.2rem;color:var(--primary)">→</span>`:`<span style="background:var(--primary);color:#fff;border-radius:50px;padding:3px 12px;font-size:.85rem;font-weight:700">${s}</span>`).join('')}
+        </div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildCollisionTypes(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">💥 أنواع التصادم</div>
+    <div class="two-cols">
+      ${b.types.map((t,i)=>{
+        const [bg,bo] = i===0 ? ['#E3F2FD','#1E88E5'] : ['#FFEBEE','#E53935'];
+        return `<div class="type-col" style="background:${bg};border:2px solid ${bo}">
+          <div class="type-col-title" style="color:${bo}">${t.emoji} ${t.name}</div>
+          <p style="font-size:.88rem;color:#333;margin-bottom:8px">${t.desc}</p>
+          <div style="font-size:.82rem;font-weight:700;color:${bo}">مثال: ${t.ex}</div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>`;
+}
+
+function buildApplications(b) {
+  return `<div class="content-block">
+    <div class="content-block-title">🛸 تطبيقات عملية</div>
+    <div class="ic-grid">
+      ${b.apps.map(a=>`<div class="ic">
+        <div class="ic-name">${a.name}</div>
+        <div style="font-size:.78rem;background:var(--primary);color:#fff;border-radius:50px;padding:2px 10px;margin:4px 0;display:inline-block">القانون: ${a.law}</div>
+        <div class="ic-text">${a.how}</div>
+      </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function buildChameleonDemo(b) {
+  const colors = ['#4CAF50','#E53935','#1E88E5','#FF8F00','#7B1FA2','#009688','#F9A825'];
+  return `<div class="content-block">
+    <div class="content-block-title">${b.title}</div>
+    <p style="font-size:.9rem;color:var(--muted);margin-bottom:16px">${b.desc}</p>
+    <div id="chameleonDemo" style="background:#4CAF50;border-radius:16px;padding:30px;text-align:center;cursor:pointer;transition:background 0.5s ease;font-size:5rem">🦎</div>
+    <p style="text-align:center;font-size:.85rem;color:var(--muted);margin-top:8px">اضغط على الحرباء لتغيير لونها! 🎨</p>
+  </div>`;
+}
+
+// ── QUIZ SECTION ──
+function buildQuizSection() {
+  const questions = QUESTION_BANK.filter(q => LESSON.quiz_ids.includes(q.id));
+  if (!questions.length) return;
+
+  document.getElementById('quizSection').innerHTML = `
+    <div class="quiz-start-card" id="quizStartCard">
+      <div class="quiz-start-icon">🧠</div>
+      <div class="quiz-start-title">اختبر نفسك!</div>
+      <div class="quiz-start-desc">${questions.length} أسئلة متنوعة على درس "${LESSON.name}"</div>
+      <button class="quiz-start-btn" onclick="showQuiz()">🚀 ابدأ الاختبار!</button>
+    </div>
+    <div id="quizContainer" style="display:none"></div>
+  `;
+}
+
+function showQuiz() {
+  document.getElementById('quizStartCard').style.display = 'none';
+  document.getElementById('quizContainer').style.display = 'block';
+  document.getElementById('floatQuiz').style.display = 'none';
+
+  const questions = QUESTION_BANK.filter(q => LESSON.quiz_ids.includes(q.id));
+  renderQuiz(questions, 'quizContainer', onQuizDone);
+}
+
+function onQuizDone({ correct, total, pct }) {
+  const pts  = Math.round(pct / 10) * 5;
+  LAB.addPoints(pts);
+  LAB.setProgress(LESSON.id, pct);
+  updateHeader();
+
+  if (pct >= 80) {
+    showToast(`🎉 ممتاز! +${pts} نقطة على الاختبار!`, 'gold', 5000);
+    launchConfetti({ particleCount:150, spread:100 });
+  } else {
+    showToast(`👍 +${pts} نقطة! حاول تاني للحصول على أكثر!`, 'success', 4000);
+  }
+
+  if (pct >= 60) {
+    const card = document.getElementById('completionCard');
+    const next = allLessons[curIdx + 1];
+    card.classList.add('show');
+    card.innerHTML = `
+      <div class="completion-icon">🎊</div>
+      <div class="completion-title">${pct >= 80 ? 'رائع يا بطل!' : 'كويس! استمر!'}</div>
+      <div class="completion-text">أنهيت درس "${LESSON.name}" بنجاح!</div>
+      <div class="completion-pts">⭐ +${pts} نقطة مضافة</div>
+      <div class="completion-btns">
+        ${next ? `<a href="lesson.html?id=${next.l.id}" class="comp-btn gold">الدرس التالي: ${next.l.name} →</a>` : ''}
+        <a href="index.html" class="comp-btn white">🏠 الرئيسية</a>
+        <a href="quiz/exam.html?concept=${LESSON.id.replace('l','')}" class="comp-btn white">❓ المزيد من الأسئلة</a>
+      </div>`;
+  }
+}
+
+function jumpToQuiz() {
+  document.getElementById('quizSection').scrollIntoView({ behavior:'smooth', block:'start' });
+  document.getElementById('floatQuiz').style.display = 'none';
+}
+
+// ── LESSON NAV ──
+function buildNav() {
+  const prev = allLessons[curIdx - 1];
+  const next = allLessons[curIdx + 1];
+  document.getElementById('lessonNav').innerHTML = `
+    ${prev ? `<button class="lesson-nav-btn" onclick="location.href='lesson.html?id=${prev.l.id}'">⬅️ ${prev.l.name}</button>` : '<div></div>'}
+    <button class="lesson-nav-btn" onclick="location.href='index.html'">🏠 الرئيسية</button>
+    ${next ? `<button class="lesson-nav-btn primary" onclick="location.href='lesson.html?id=${next.l.id}'">الدرس التالي: ${next.l.name} ➡️</button>` : ''}
+  `;
+}
+
+// ── CHAMELEON INTERACTION ──
+document.addEventListener('click', e => {
+  if (e.target.closest('#chameleonDemo')) {
+    const colors = ['#4CAF50','#E53935','#1E88E5','#FF8F00','#7B1FA2','#009688','#795548'];
+    const el = document.getElementById('chameleonDemo');
+    const cur = colors.indexOf(el.style.background);
+    el.style.background = colors[(cur+1) % colors.length];
+    showToast('🎨 الحرباء تمويّه لونها!', 'info', 1500);
+  }
+});
+</script>
+</body>
+</html>

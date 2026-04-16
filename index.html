@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="المختبر التفاعلي مع المستر عمار أبو العطا - علوم رابعة ابتدائي الترم الأول">
+  <title>🔬 المختبر التفاعلي | المستر عمار أبو العطا</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <style>
+    /* ── WELCOME MODAL ── */
+    .welcome-modal { display:flex }
+    .welcome-modal.hidden { display:none }
+    .modal-mascot { font-size:5rem; animation:float 3s ease-in-out infinite }
+    .modal-fun { background:#E3F2FD; border-radius:12px; padding:12px 16px; font-size:.88rem; color:#1565C0; font-style:italic; margin-bottom:16px; }
+
+    /* ── HERO ── */
+    .hero { 
+      background:linear-gradient(135deg,#0D1B6B 0%,#1565C0 40%,#0288D1 70%,#00ACC1 100%);
+      padding:70px 24px 100px; text-align:center; position:relative; overflow:hidden;
+    }
+    .hero::before {
+      content:''; position:absolute; inset:0;
+      background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    .hero-content { position:relative; z-index:2; max-width:900px; margin:0 auto; }
+    .hero-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(255,179,0,.2); border:2px solid rgba(255,179,0,.5); border-radius:50px; padding:8px 20px; font-size:.9rem; font-weight:700; color:#FFD54F; margin-bottom:20px; }
+    .hero-title { font-size:clamp(2.2rem,5vw,3.6rem); font-weight:900; color:#fff; margin-bottom:14px; line-height:1.15; }
+    .hero-sub { font-size:clamp(1rem,2vw,1.3rem); color:rgba(255,255,255,.85); margin-bottom:32px; }
+    .hero-actions { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; }
+    .hero-stats { display:flex; gap:28px; justify-content:center; flex-wrap:wrap; margin-top:40px; }
+    .hero-stat { text-align:center; color:rgba(255,255,255,.9); }
+    .hero-stat-num { font-size:2.2rem; font-weight:900; color:#FFD54F; display:block; }
+    .hero-stat-lbl { font-size:.85rem; opacity:.8; }
+
+    /* floating particles */
+    .particle { position:absolute; pointer-events:none; animation:float-particle linear infinite; opacity:.5; }
+    @keyframes float-particle { 0%{transform:translateY(100vh) rotate(0);opacity:0} 10%{opacity:.5} 90%{opacity:.5} 100%{transform:translateY(-20px) rotate(360deg);opacity:0} }
+
+    /* ── UNITS SECTION ── */
+    .units-section { padding:60px 24px; max-width:1400px; margin:0 auto; }
+    .unit-block { margin-bottom:60px; }
+    .unit-header {
+      background:linear-gradient(135deg,var(--u-c1),var(--u-c2));
+      color:#fff; border-radius:var(--r-lg) var(--r-lg) 0 0;
+      padding:28px 32px; display:flex; align-items:center; gap:16px;
+    }
+    .unit-emoji { font-size:2.8rem; }
+    .unit-name { font-size:clamp(1.2rem,2.5vw,1.7rem); font-weight:900; }
+    .unit-desc { font-size:.9rem; opacity:.85; }
+
+    .concepts-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:0; }
+    .concept-block {
+      border:1px solid var(--border); background:#fff;
+      transition:all var(--transition);
+    }
+
+    .concept-header {
+      padding:20px 24px; cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between;
+      border-bottom:2px solid var(--border);
+      transition:all var(--transition);
+    }
+    .concept-header:hover { background:rgba(30,136,229,.04); }
+    .concept-info { display:flex; align-items:center; gap:12px; }
+    .concept-emoji { font-size:2rem; }
+    .concept-name { font-weight:800; font-size:1rem; color:var(--text); }
+    .concept-count { font-size:.8rem; color:var(--muted); font-weight:600; }
+    .concept-chevron { font-size:1.2rem; transition:transform var(--transition); color:var(--muted); }
+    .concept-block.open .concept-chevron { transform:rotate(180deg); }
+
+    .lessons-list { display:none; padding:12px; background:#FAFBFF; }
+    .concept-block.open .lessons-list { display:block; animation:fadeInUp .3s ease; }
+
+    .lesson-item {
+      display:flex; align-items:center; gap:12px; padding:13px 16px;
+      border-radius:var(--r-sm); margin-bottom:8px; border:2px solid var(--border);
+      background:#fff; text-decoration:none; color:var(--text);
+      transition:all var(--transition); cursor:pointer;
+    }
+    .lesson-item:hover { border-color:var(--primary); background:rgba(30,136,229,.05); transform:translateX(-4px); }
+    .lesson-item.done { border-color:var(--success); background:rgba(0,200,83,.05); }
+    .lesson-emoji { font-size:1.5rem; flex-shrink:0; }
+    .lesson-info { flex:1; }
+    .lesson-name { font-weight:700; font-size:.95rem; }
+    .lesson-prog { font-size:.78rem; color:var(--muted); margin-top:2px; }
+    .lesson-status { flex-shrink:0; font-size:1.2rem; }
+
+    /* ── QUICK ACCESS ── */
+    .quick-section { background:linear-gradient(135deg,#1A237E,#283593); padding:50px 24px; }
+    .quick-grid { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:28px; }
+    .quick-card {
+      background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.2);
+      border-radius:var(--r-md); padding:24px 20px; text-align:center;
+      color:#fff; cursor:pointer; transition:all var(--transition); text-decoration:none; display:block;
+    }
+    .quick-card:hover { background:rgba(255,255,255,.2); transform:translateY(-6px); box-shadow:0 12px 40px rgba(0,0,0,.3); }
+    .quick-icon { font-size:2.8rem; margin-bottom:12px; display:block; }
+    .quick-name { font-weight:800; font-size:1.05rem; margin-bottom:4px; }
+    .quick-desc { font-size:.82rem; opacity:.8; }
+
+    /* ── BADGES ── */
+    .badges-section { padding:50px 24px; background:var(--bg); }
+    .badges-grid { max-width:900px; margin:24px auto 0; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px; }
+    .badge-card {
+      background:#fff; border-radius:var(--r-md); padding:20px 14px; text-align:center;
+      border:2px solid var(--border); transition:all var(--transition);
+    }
+    .badge-card.earned { border-color:var(--gold); background:linear-gradient(135deg,#FFF9C4,#FFF8E1); box-shadow:0 4px 20px rgba(255,179,0,.25); }
+    .badge-card.locked { opacity:.5; filter:grayscale(1); }
+    .badge-emoji { font-size:2.5rem; margin-bottom:8px; display:block; }
+    .badge-name { font-weight:800; font-size:.9rem; color:var(--text); margin-bottom:4px; }
+    .badge-desc { font-size:.75rem; color:var(--muted); }
+
+    /* Progress ring */
+    .progress-ring-wrap { max-width:280px;margin:0 auto 32px;text-align:center }
+    .progress-ring svg { display:block; margin:0 auto; }
+    .progress-ring-text { font-size:2.2rem;font-weight:900;color:var(--primary) }
+
+    /* Footer cert CTA */
+    .cert-cta { background:linear-gradient(135deg,#FFB300,#FF8F00); padding:50px 24px; text-align:center; }
+    .cert-cta h2 { color:#1A1A1A;font-size:clamp(1.5rem,3vw,2.2rem);font-weight:900;margin-bottom:10px }
+    .cert-cta p  { color:rgba(0,0,0,.75);margin-bottom:24px;font-size:1rem }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     WELCOME MODAL
+═════════════════════════════════════════ -->
+<div class="modal-overlay welcome-modal" id="welcomeModal">
+  <div class="modal-box">
+    <div class="modal-mascot">🔬</div>
+    <h1 class="modal-title">أهلاً يا بطل!</h1>
+    <p class="modal-sub">المختبر التفاعلي مع المستر عمار أبو العطا</p>
+    <div class="modal-fun">
+      💬 "العلم نور، والمختبر ده هيضوّي دماغك! يلا ندخل!" 😄
+    </div>
+    <p class="modal-desc">اكتب اسمك وابدأ رحلتك العلمية في علوم رابعة ابتدائي - الترم الأول!</p>
+    <input type="text" class="name-input" id="nameInput" placeholder="✍️ اكتب اسمك هنا..." maxlength="30" dir="rtl">
+    <button class="start-btn" id="startBtn" onclick="startLab()">
+      🚀 يلا نبدأ يا بطل!
+    </button>
+  </div>
+</div>
+
+<script>
+  // Auto-fill and disable name if already set
+  window.addEventListener('DOMContentLoaded', () => {
+    if (LAB.name) {
+      document.getElementById('welcomeModal').classList.add('hidden');
+      document.getElementById('headerName').textContent = LAB.name;
+    }
+  });
+</script>
+
+<!-- ════════════════════════════════════════
+     HEADER
+═════════════════════════════════════════ -->
+<header class="site-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-logo">🔬</div>
+      <div>
+        <div class="brand-title">المختبر التفاعلي</div>
+        <div class="brand-sub">مع المستر عمار أبو العطا</div>
+      </div>
+    </div>
+    <div class="header-student">
+      <div class="student-welcome">👋 أهلاً، <span class="student-name" id="headerName">الطالب</span></div>
+      <div class="student-date" id="headerDate">📅 ---</div>
+    </div>
+    <div class="header-stats">
+      <div class="stat-pill gold">⭐ <span id="headerPoints">0</span> نقطة</div>
+      <div class="stat-pill green">🏆 <span id="headerBadges">0</span> شارة</div>
+    </div>
+  </div>
+  <div class="header-bar-strip"><div class="header-bar-fill" id="overallProgress" style="width:0%"></div></div>
+</header>
+
+<!-- ════════════════════════════════════════
+     HERO
+═════════════════════════════════════════ -->
+<section class="hero" id="heroSection">
+  <div id="particles"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🇪🇬 علوم رابعة ابتدائي - المنهج المصري - الترم الأول 2025</div>
+    <h1 class="hero-title">
+      المختبر التفاعلي<br>
+      <span style="color:#FFD54F;">مع المستر عمار أبو العطا</span> 🔬
+    </h1>
+    <p class="hero-sub">
+      شرح + ألعاب + اختبارات + شهادات • 22 درس تفاعلي • 110+ سؤال في بنك الأسئلة
+    </p>
+    <div class="hero-actions">
+      <button class="btn btn-gold" onclick="scrollToUnits()">📚 ابدأ الدراسة!</button>
+      <a href="quiz/exam.html" class="btn btn-ghost">❓ بنك الأسئلة</a>
+      <a href="#" onclick="openSecurePage('certificates/certificate.html')" class="btn btn-ghost">📜 شهادتي</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <span class="hero-stat-num">2</span>
+        <span class="hero-stat-lbl">وحدة دراسية</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">6</span>
+        <span class="hero-stat-lbl">مفهوم علمي</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">22</span>
+        <span class="hero-stat-lbl">درس تفاعلي</span>
+      </div>
+      <div class="hero-stat">
+        <span class="hero-stat-num">110+</span>
+        <span class="hero-stat-lbl">سؤال في بنك الأسئلة</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     PROGRESS RING
+═════════════════════════════════════════ -->
+<div style="background:#fff;padding:40px 24px 10px;text-align:center;">
+  <div class="progress-ring-wrap">
+    <svg width="160" height="160" viewBox="0 0 160 160">
+      <circle cx="80" cy="80" r="65" fill="none" stroke="#E3EAF2" stroke-width="14"/>
+      <circle cx="80" cy="80" r="65" fill="none" stroke="url(#progGrad)" stroke-width="14"
+        stroke-linecap="round" stroke-dasharray="408" id="progCircle"
+        stroke-dashoffset="408" transform="rotate(-90 80 80)" style="transition:stroke-dashoffset 1.5s ease"/>
+      <defs>
+        <linearGradient id="progGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#1E88E5"/>
+          <stop offset="100%" stop-color="#00C853"/>
+        </linearGradient>
+      </defs>
+      <text x="80" y="75" text-anchor="middle" font-family="Cairo" font-size="24" font-weight="900" fill="#1E88E5" id="progPct">0%</text>
+      <text x="80" y="95" text-anchor="middle" font-family="Cairo" font-size="12" fill="#546E7A">تقدمك الكلي</text>
+    </svg>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     UNITS & LESSONS
+═════════════════════════════════════════ -->
+<section class="units-section" id="unitsSection">
+  <h2 class="section-title">📚 خريطة المنهج الكاملة</h2>
+  <p class="section-sub">اضغط على أي مفهوم لتعرض دروسه، ثم اضغط على الدرس للبدء!</p>
+  <div id="unitsContainer"></div>
+</section>
+
+<!-- ════════════════════════════════════════
+     QUICK ACCESS
+═════════════════════════════════════════ -->
+<section class="quick-section">
+  <div class="section-title" style="color:#fff">⚡ وصول سريع</div>
+  <div class="section-sub" style="color:rgba(255,255,255,.75)">كل أدوات المختبر في مكان واحد</div>
+  <div class="quick-grid">
+    <a class="quick-card" href="quiz/exam.html">
+      <span class="quick-icon">❓</span>
+      <div class="quick-name">بنك الأسئلة</div>
+      <div class="quick-desc">110+ سؤال مقسّم بالوحدات والمفاهيم</div>
+    </a>
+    <a class="quick-card" href="quiz/exam.html?mode=random">
+      <span class="quick-icon">🎲</span>
+      <div class="quick-name">اختبار عشوائي</div>
+      <div class="quick-desc">أسئلة مختلطة من كل الدروس</div>
+    </a>
+    <a class="quick-card" href="games/challenge.html">
+      <span class="quick-icon">🏆</span>
+      <div class="quick-name">تحدي البقاء</div>
+      <div class="quick-desc">صمّم حيوانك وانجو!</div>
+    </a>
+    <a class="quick-card" href="certificates/certificate.html">
+      <span class="quick-icon">📜</span>
+      <div class="quick-name">شهادتي</div>
+      <div class="quick-desc">شهادة رسمية قابلة للطباعة</div>
+    </a>
+    <a class="quick-card" href="#" onclick="openSecurePage('teacher/index.html')">
+      <span class="quick-icon">👨‍🏫</span>
+      <div class="quick-name">لوحة المعلم</div>
+      <div class="quick-desc">عرض تقدم الطلاب والتقارير</div>
+    </a>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════
+     BADGES
+═════════════════════════════════════════ -->
+<section class="badges-section">
+  <h2 class="section-title">🏅 شاراتك المكتسبة</h2>
+  <p class="section-sub">اكمل كل درس للحصول على شارته!</p>
+  <div class="badges-grid" id="badgesGrid"></div>
+</section>
+
+<!-- ════════════════════════════════════════
+     CTA
+═════════════════════════════════════════ -->
+<section class="cert-cta">
+  <h2>🎓 جاهز لشهادتك؟</h2>
+  <p>أكمل جميع الدروس واجمع كل الشارات للحصول على شهادة التقدير الرسمية من المستر عمار أبو العطا!</p>
+  <a href="#" onclick="openSecurePage('certificates/certificate.html')" class="btn" style="background:#1A237E;color:#fff;font-size:1.1rem;padding:16px 36px;">
+    📜 احصل على شهادتي الآن!
+  </a>
+</section>
+
+<!-- ════════════════════════════════════════
+     FOOTER
+═════════════════════════════════════════ -->
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">🔬 المختبر التفاعلي مع المستر عمار أبو العطا</div>
+    <div class="footer-info">علوم رابعة ابتدائي - الترم الأول - المنهج المصري الجديد 2025</div>
+    <div class="footer-info">© <span id="footerYear"></span> جميع الحقوق محفوظة</div>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/questions.js"></script>
+<script>
+
+// ── BADGES DATA ──
+const ALL_BADGES = [
+  { id:'b_adapt', emoji:'🐪', name:'خبير التكيف',      desc:'أكملت المفهوم الأول كاملاً',  concept:'c1' },
+  { id:'b_senses', emoji:'👁️', name:'حكيم الحواس',      desc:'أكملت المفهوم الثاني كاملاً', concept:'c2' },
+  { id:'b_light',  emoji:'💡', name:'فارس الضوء',       desc:'أكملت المفهوم الثالث كاملاً', concept:'c3' },
+  { id:'b_motion', emoji:'🏃', name:'بطل الحركة',       desc:'أكملت المفهوم الرابع كاملاً', concept:'c4' },
+  { id:'b_energy', emoji:'⚡', name:'أمير الطاقة',      desc:'أكملت المفهوم الخامس كاملاً', concept:'c5' },
+  { id:'b_newton', emoji:'🚀', name:'نيوتن الصغير',     desc:'أكملت المفهوم السادس كاملاً', concept:'c6' },
+  { id:'b_all',    emoji:'🏆', name:'عالم المختبر',     desc:'أكملت المنهج كاملاً!',          concept:'all' },
+];
+
+// ── WELCOME ──
+document.addEventListener('DOMContentLoaded', () => {
+  if (!LAB.name) {
+    document.getElementById('welcomeModal').classList.remove('hidden');
+  } else {
+    init();
+  }
+
+  document.getElementById('nameInput').addEventListener('keypress', e => {
+    if (e.key === 'Enter') startLab();
+  });
+
+  createParticles();
+});
+
+function startLab() {
+  const name = document.getElementById('nameInput').value.trim();
+  if (!name) { showToast('اكتب اسمك الأول! 😄', 'error'); document.getElementById('nameInput').focus(); return; }
+  LAB.name = name;
+  LAB.points = 10;
+  document.getElementById('welcomeModal').classList.add('hidden');
+  launchConfetti({ particleCount:120, spread:70 });
+  showToast(`🎉 أهلاً يا ${name}! مشروعك +10 نقاط بداية!`, 'gold', 4000);
+  init();
+}
+
+function init() {
+  updateHeader();
+  renderUnits();
+  renderBadges();
+  updateProgressRing();
+  if (typeof gsap !== 'undefined') {
+    gsap.from('.hero-content > *', { opacity:0, y:40, stagger:0.15, duration:0.7, ease:'power2.out' });
+  }
+}
+
+// ── PARTICLES ──
+function createParticles() {
+  const c = document.getElementById('particles');
+  if (!c) return;
+  const emojis = ['⭐','✨','💫','🔬','🧬','⚡','💡','🌟'];
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.cssText = `right:${Math.random()*100}%;font-size:${1+Math.random()*1.5}rem;animation-duration:${6+Math.random()*8}s;animation-delay:${Math.random()*6}s;`;
+    c.appendChild(p);
+  }
+}
+
+// ── PROGRESS RING ──
+function updateProgressRing() {
+  const pct = LAB.getTotalProgress();
+  const circle = document.getElementById('progCircle');
+  const pctEl  = document.getElementById('progPct');
+  if (circle) {
+    const offset = 408 - (408 * pct / 100);
+    setTimeout(() => { circle.style.strokeDashoffset = offset; }, 300);
+  }
+  if (pctEl) pctEl.textContent = pct + '%';
+}
+
+// ── UNITS ──
+function renderUnits() {
+  const c = document.getElementById('unitsContainer');
+  if (!c) return;
+
+  c.innerHTML = CURRICULUM.units.map(unit => {
+    const [c1, c2] = unit.id === 'u1'
+      ? ['#0D47A1', '#1976D2']
+      : ['#1B5E20', '#388E3C'];
+
+    return `
+    <div class="unit-block">
+      <div class="unit-header" style="--u-c1:${c1};--u-c2:${c2};background:linear-gradient(135deg,${c1},${c2})">
+        <div class="unit-emoji">${unit.emoji}</div>
+        <div>
+          <div class="unit-name">${unit.name}</div>
+          <div class="unit-desc">${unit.concepts.length} مفاهيم • ${unit.concepts.reduce((s,c)=>s+c.lessons.length,0)} دروس</div>
+        </div>
+      </div>
+      <div class="concepts-grid">
+        ${unit.concepts.map(concept => renderConcept(concept)).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderConcept(concept) {
+  const lessons = concept.lessons;
+  const totalProg = lessons.reduce((s,l) => s + LAB.getProgress(l.id), 0);
+  const avgProg = Math.round(totalProg / lessons.length);
+
+  return `
+  <div class="concept-block" id="concept_${concept.id}">
+    <div class="concept-header" onclick="toggleConcept('${concept.id}')">
+      <div class="concept-info">
+        <div class="concept-emoji">${concept.emoji}</div>
+        <div>
+          <div class="concept-name">${concept.name}</div>
+          <div class="concept-count">${lessons.length} دروس • تقدم: ${avgProg}%</div>
+          <div class="prog-bar" style="width:120px;height:6px;margin-top:4px">
+            <div class="prog-fill" style="width:${avgProg}%;background:${concept.color}"></div>
+          </div>
+        </div>
+      </div>
+      <div class="concept-chevron">▼</div>
+    </div>
+    <div class="lessons-list">
+      ${lessons.map(l => renderLesson(l)).join('')}
+    </div>
+  </div>`;
+}
+
+function renderLesson(lesson) {
+  const prog = LAB.getProgress(lesson.id);
+  const isDone = prog >= 100;
+  return `
+  <a class="lesson-item ${isDone?'done':''}" href="lesson.html?id=${lesson.id}">
+    <div class="lesson-emoji">${lesson.emoji}</div>
+    <div class="lesson-info">
+      <div class="lesson-name">${lesson.name}</div>
+      <div class="lesson-prog">
+        <div class="prog-bar" style="height:5px;width:100px;display:inline-block;vertical-align:middle">
+          <div class="prog-fill" style="width:${prog}%"></div>
+        </div>
+        <span style="margin-right:6px;font-size:.75rem;">${prog}%</span>
+      </div>
+    </div>
+    <div class="lesson-status">${isDone?'✅':'▶️'}</div>
+  </a>`;
+}
+
+function toggleConcept(id) {
+  const el = document.getElementById('concept_' + id);
+  el.classList.toggle('open');
+}
+
+// ── BADGES ──
+function renderBadges() {
+  const g = document.getElementById('badgesGrid');
+  if (!g) return;
+
+  g.innerHTML = ALL_BADGES.map(badge => {
+    const earned = LAB.hasBadge(badge.id);
+    return `
+    <div class="badge-card ${earned?'earned':'locked'}">
+      <span class="badge-emoji">${badge.emoji}</span>
+      <div class="badge-name">${badge.name}</div>
+      <div class="badge-desc">${badge.desc}</div>
+      ${earned ? '<div style="margin-top:6px;color:#FF8F00;font-size:.8rem;font-weight:700">✅ مكتسبة!</div>' : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── SCROLL ──
+function scrollToUnits() {
+  document.getElementById('unitsSection').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+
+// ── SECURE PAGES ──
+function openSecurePage(url) {
+  const code = prompt('🔒 أدخل كلمة المرور الخاصة للوصول:');
+  if (code === '132005') {
+    location.href = url;
+  } else if (code) {
+    showToast('❌ كلمة المرور غير صحيحة!', 'error');
+  }
+}
+</script>
+</body>
+</html>
